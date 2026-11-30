@@ -6,5 +6,5 @@ type ViewTransitionProps = { children: ReactNode; mobile: boolean };
 
 /** A page's content column. Changes of screen move in ScreenMorph, around Frame. */
 export function ViewTransition(props: ViewTransitionProps) {
-  return <View style={{ flexGrow: 1, width: '100%', maxWidth: layout.prose, alignSelf: 'center', gap: 28 }}>{props.children}</View>;
+  return <View style={{ flexGrow: 1, width: '100%', maxWidth: layout.prose, alignSelf: 'center', gap: 32 }}>{props.children}</View>;
 }

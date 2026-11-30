@@ -122,6 +122,7 @@ export function MemberChoice(props: MemberChoiceProps) {
         accessibilityLabel={`${props.label} ${props.value ? `${name}${props.value === props.you ? ' (you)' : ''}` : 'nobody yet'}. ${props.change}`}
         accessibilityState={{ expanded: showing, disabled: Boolean(props.disabled) }}
         disabled={props.disabled}
+        feedback="tint"
         onPress={() => setOpen(!open)}
         style={[{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12, minHeight: sizes.row }, rules.below]}
       >

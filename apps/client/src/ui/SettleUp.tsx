@@ -88,6 +88,7 @@ export function SettleUpPlan(props: { app: MemberListApp }) {
             accessibilityRole="button"
             accessibilityState={{ expanded: others }}
             aria-expanded={others}
+            feedback="tint"
             onPress={() => setOthers(!others)}
             style={[{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: sizes.row, marginTop: 16 }, rules.above]}
           >

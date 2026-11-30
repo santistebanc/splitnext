@@ -25,7 +25,7 @@ export function BalanceFigure(props: { amount: number; label: string; size: numb
   return (
     <Stack gap={2}>
       <Text variant="caption" weight="semibold" tone="muted">{props.label}</Text>
-      <Text ref={morph(props.morph, { unclipped: true })} numberOfLines={1} color={balanceColor(props.amount)} style={balanceStyle(props.size)}>
+      <Text ref={morph(props.morph, { unclipped: true })} selectable numberOfLines={1} color={balanceColor(props.amount)} style={balanceStyle(props.size)}>
         {moneyLabel(Math.abs(props.amount))}
       </Text>
     </Stack>

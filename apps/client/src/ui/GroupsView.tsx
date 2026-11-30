@@ -170,7 +170,7 @@ function GroupBalance(props: { group: ClientGroupSummary }) {
 
   if (balance === null) return <Text variant="figure" tone="muted">choose who you are</Text>;
 
-  if (balance === undefined) return <Text variant="figure" tone="muted">—</Text>;
+  if (balance === undefined) return <Text variant="caption" tone="muted">not loaded</Text>;
 
   if (!balance) return <View accessibilityLabel="settled"><CheckIcon size={18} color={colors.owed} /></View>;
 
@@ -227,7 +227,7 @@ export function GroupsView(props: GroupsViewProps) {
           disabled={action.busy}
           feedback="tint"
           onPress={() => open(group)}
-          style={[{ paddingVertical: 14 }, bleedRow]}
+          style={[{ paddingVertical: 12 }, bleedRow]}
         >
           <RowRule />
           <Row gap={12} justify="between">
@@ -286,6 +286,7 @@ export function GroupsView(props: GroupsViewProps) {
         <Touchable
           accessibilityRole="button"
           accessibilityState={{ expanded: showLeft }}
+          feedback="tint"
           onPress={() => {
             void actions.dispatch('setLeftGroupsVisible', { visible: !showLeft }, { origin: 'ui' });
           }}

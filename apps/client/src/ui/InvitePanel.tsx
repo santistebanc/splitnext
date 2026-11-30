@@ -84,6 +84,7 @@ export function InvitePanel(props: { app: InvitePanelApp; name?: string }) {
           accessibilityRole="button"
           accessibilityLabel={copied ? 'Link copied' : 'Copy link'}
           disabled={!action.can('copyInviteLink')}
+          feedback="tint"
           onPress={copy}
           onLayout={(event) => setRoom(event.nativeEvent.layout.width)}
           style={{ minWidth: 0, paddingVertical: 12, borderTopWidth: strokes.hairline, borderBottomWidth: strokes.hairline, borderColor: colors.rule }}

@@ -134,7 +134,7 @@ export function LoadingGroups() {
         <Skeleton width={32} height={32} radius={9} />
         <Skeleton width={110} height={22} />
       </Row>
-      <View style={{ marginTop: 20, marginBottom: 6 }}>
+      <View style={{ marginTop: 24, marginBottom: 8 }}>
         <Skeleton width={210} height={36} />
       </View>
       {[0, 1, 2].map((row) => (
