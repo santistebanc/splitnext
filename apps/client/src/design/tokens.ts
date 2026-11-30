@@ -1,62 +1,30 @@
+import { colors, fadeColor } from './colors';
+
 /**
- * Splitnext's design tokens: one fixed light theme of near-black ink on warm
- * paper, square black actions, and hairline rules instead of cards. Green
- * means money someone gets back, orange money someone owes or something that
- * needs attention.
+ * Splitnext's design tokens: near-black ink on warm paper, turned over for
+ * dark appearance (`palette.ts`), solid ink actions, and hairline rules
+ * instead of cards. Green means money someone gets back, orange money
+ * someone owes or something that needs attention.
  *
  * The set is deliberately small: a role gets its own token only when no other
  * token already looks and means the same. Screens and components take every
  * color, size, and duration from here; the `/components` catalog shows each.
  */
 
-/** Every color the app paints, named for its role. */
-export const colors = {
-  /** The page, everything on it, and text on ink: nothing sits on a card. */
-  background: '#f6f5f1',
-  /** Text, icons, strong rules, and the main action's black block. */
-  ink: '#141413',
-  /** Secondary text, labels, and quiet actions. */
-  muted: '#5c5b56',
-  /** Placeholders, unchecked controls, resting underlines, idle actions' text, and a left group. */
-  faint: '#8b8a83',
-  /** Hairlines between rows, and an action that cannot be pressed yet. */
-  rule: '#dddbd3',
-  /** A quiet fill: your own row, a pressed row, a bar's empty track, a neutral notice, the offline strip. */
-  tint: '#ebe9e2',
-  /** Text of money someone gets back, and of everyone being square. */
-  owed: '#00683d',
-  /** Text of money someone owes, failures, and destructive actions. */
-  danger: '#9c3a11',
-  /** Behind a failure. */
-  dangerSurface: '#f6e4dc',
-  /** Fills that mean good: money back in a bar, someone online, an action on ink. */
-  positive: '#3db07c',
-  /** Fills that ask for attention: money owed in a bar, counts, new and review marks. */
-  alert: '#d4663f',
-} as const;
+export { avatarTintPalettes, palettes, splitHues, type Appearance, type ColorName } from './palette';
+export { avatarTints, colorStyleSheet, colors, fadeColor, mixColors } from './colors';
 
-export type ColorName = keyof typeof colors;
-
-/**
- * Soft fills behind a person's initials, one per member in the order they
- * were added, repeating after the last. Initials on them are always ink.
- */
-export const avatarTints = ['#f6d3b8', '#cfe6c6', '#c9dcf2', '#e4d3f1', '#f3d0d5', '#cde9e6', '#efe3b5', '#d9d6f0'] as const;
-
-/** One color per person in an expense's split bar, in member order. */
-export const splitHues = ['#3db07c', '#549de5', '#a584dc', '#d2833b', '#dd7577', '#00afb8'] as const;
-
-/** Ink at a given opacity: the scrim and the hairline under a scrolled header. */
+/** Ink at a given opacity, in the current appearance: a floating fill and its shadow. */
 export function inkAlpha(alpha: number): string {
-  return `rgba(20, 20, 19, ${alpha})`;
+  return fadeColor('ink', alpha);
 }
 
 /** What dims the page behind anything above it: a dialog or a drawer. */
-export const scrim = inkAlpha(0.36);
+export const scrim = colors.scrim;
 
 /** The hairline under a header once content scrolls beneath it; 0 hides it. */
 export function hairlineShadow(strength = 1): string {
-  return strength > 0 ? `0 1px 0 ${inkAlpha(Number((0.14 * strength).toFixed(3)))}` : 'none';
+  return strength > 0 ? `0 1px 0 ${fadeColor('ink', Number((0.14 * strength).toFixed(3)))}` : 'none';
 }
 
 export const fonts = {

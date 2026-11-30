@@ -2,7 +2,7 @@ import { useContext, useEffect, useRef, useState } from 'react';
 import { View, type TextInput } from 'react-native';
 import { groupNameSchema, preferredMember, repaymentMembers } from '@splitnext/client';
 import { BellIcon, Button, ChevronDownIcon, ChevronUpIcon, CountBadge, ErrorMessage, IconButton, Input, InviteIcon, PencilIcon, Row, SearchIcon, Stack, Tag, Text, TextButton, ToggleChip, Touchable, YouBadge, between, colors, balanceStyle, bleedRow, radii, RowRule, rules, sizes, strokes, titleStyle } from '../design';
-import { inkAlpha } from '../design';
+import { fadeColor, inkAlpha, mixColors } from '../design';
 import { attentionCount } from '../model/activity';
 import { hasRecords } from '../model/breakdown';
 import { balanceRows, currentExpenses, memberName, moneyLabel } from '../model/expenses';
@@ -423,19 +423,6 @@ const expensesAnchor = 'group-expenses';
 /** How far below its place the docked heading must go before it floats again. */
 const dockRange = 24;
 
-/** A color part of the way from one #rrggbb color to another. */
-function mix(from: string, to: string, part: number): string {
-  const channel = (color: string, index: number) => parseInt(color.slice(1 + index * 2, 3 + index * 2), 16);
-  const parts = [0, 1, 2].map((index) => Math.round(between(channel(from, index), channel(to, index), part)));
-
-  return `rgb(${parts.join(', ')})`;
-}
-
-/** A #rrggbb color seen through, from clear (0) to solid (1), so nothing behind it is covered. */
-function fade(color: string, part: number): string {
-  return `${color}${Math.round(part * 255).toString(16).padStart(2, '0')}`;
-}
-
 /**
  * The Expenses heading. While its place is below the screen it floats at the
  * foot as a button that scrolls the expenses up under the compact header;
@@ -472,7 +459,7 @@ function ExpensesHeading(props: { entries: number }) {
         const plain = Math.max(0, docked - 0.6) / 0.4;
 
         return (
-          <Row gap={0} pointerEvents="box-none" style={{ minHeight: sizes.touch, borderBottomWidth: strokes.hairline, borderColor: fade(colors.rule, docked) }}>
+          <Row gap={0} pointerEvents="box-none" style={{ minHeight: sizes.touch, borderBottomWidth: strokes.hairline, borderColor: fadeColor('rule', docked) }}>
             {/* Equal room either side centers the button; the left room goes as it docks. */}
             <View pointerEvents="none" style={{ flexGrow: 1 - docked, flexBasis: 0 }} />
             <Touchable
@@ -491,8 +478,8 @@ function ExpensesHeading(props: { entries: number }) {
                 boxShadow: floating ? `0 2px 8px ${inkAlpha(0.18 * (1 - plain))}` : 'none',
               }}
             >
-              <Text accessibilityRole="header" aria-level={2} variant="strong" color={mix(colors.background, colors.ink, plain)}>Expenses</Text>
-              <Text variant="body" color={mix(colors.background, colors.muted, plain)}>{props.entries}</Text>
+              <Text accessibilityRole="header" aria-level={2} variant="strong" color={mixColors('background', 'ink', plain)}>Expenses</Text>
+              <Text variant="body" color={mixColors('background', 'muted', plain)}>{props.entries}</Text>
               {floating ? (
                 <View style={{ width: between(16, 0, docked), marginLeft: between(-2, -8, docked), opacity: 1 - docked, overflow: 'hidden' }}>
                   <ChevronDownIcon size={16} color={colors.background} />

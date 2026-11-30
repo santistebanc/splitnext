@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { useWindowDimensions } from 'react-native';
 import { AppScreen } from '../ui/AppScreen';
 import { ScreenHostContext, type ScreenHost } from '../ui/screenHost';
-import { colors, fonts } from '../design';
+import { colorStyleSheet, colors, fonts } from '../design';
 import { LabDevice, type DeviceConfig, type FakeCapabilities, type HostEnvironment } from './device';
 import type { LabReport } from './events';
 
@@ -85,7 +85,8 @@ function installStyles(): void {
   style.textContent =
     `@font-face{font-family:"${fonts.body}";src:url(/assets/instrument-sans.woff2) format("woff2");font-style:normal;font-weight:400 700;font-display:swap}` +
     `@font-face{font-family:"${fonts.mono}";src:url(/assets/geist-mono.woff2) format("woff2");font-style:normal;font-weight:400 700;font-display:swap}` +
-    'html,body{height:100%;margin:0;overflow:hidden;color-scheme:light;-webkit-font-smoothing:antialiased}' +
+    colorStyleSheet() +
+    'html,body{height:100%;margin:0;overflow:hidden;-webkit-font-smoothing:antialiased}' +
     `:focus-visible{outline:3px solid ${colors.ink}!important;outline-offset:2px}` +
     'input:focus-visible,textarea:focus-visible{outline:none!important}';
   document.head.appendChild(style);

@@ -3,7 +3,7 @@
     "name": "Splitnext",
     "slug": "splitnext",
     "scheme": "splitnext",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "web": {
       "bundler": "metro",
       "output": "server"

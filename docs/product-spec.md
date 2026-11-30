@@ -190,7 +190,7 @@ continue to govern identity, invitations, member removal, money, and sync.
 
 ### Appearance
 
-Use one fixed light theme: near-black ink (`#141413`) on warm paper
+Light appearance is near-black ink (`#141413`) on warm paper
 (`#F6F5F1`), muted text `#5C5B56`, and hairline rules `#DDDBD3`. Body text and
 titles use Instrument Sans; amounts and invite links use Geist Mono. Actions
 are barely rounded (8px, 6px for compact ones and chips): the main one is a
@@ -202,8 +202,14 @@ entries, and changes waiting for review. Each person appears as an avatar:
 up to two initials, ink on one of eight soft tints chosen by their place in
 the group, so they keep one colour everywhere, with a green dot while a device
 that took their name is online. Surfaces stay flat: rows run the column's
-width, separated by hairlines, never boxed inside one another. Do not add theme settings,
-light/dark switching, or system appearance switching.
+width, separated by hairlines, never boxed inside one another.
+
+The app follows the device's appearance. Dark turns the same design over:
+paper-white ink (`#F1EFE8`) on a warm near-black page (`#151513`), with green
+(`#5CCF95`) and orange (`#F2906A`) figures brightened to read on it, and each
+person's avatar tint a deeper version of the same hue so everyone keeps their
+colour. Every text and fill meets WCAG AA contrast in both. There is no
+in-app theme setting; the device decides.
 
 ### Screens and navigation
 

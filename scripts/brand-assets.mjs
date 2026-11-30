@@ -1,7 +1,10 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { LEFT_S_PATH, RIGHT_S_PATH } from '../apps/client/src/design/brand.ts';
-import { colors } from '../apps/client/src/design/tokens.ts';
+import { palettes } from '../apps/client/src/design/palette.ts';
 import sharp from 'sharp';
+
+/** The mark and the install manifest keep the light ink-on-paper palette. */
+const colors = palettes.light;
 
 // Static browser assets use the same paths and palette as the app's BrandMark.
 const icon = `<svg xmlns="http://www.w3.org/2000/svg" width="104" height="104" viewBox="0 0 104 104" fill="none">

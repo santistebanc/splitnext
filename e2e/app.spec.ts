@@ -1040,8 +1040,10 @@ test('uses the app brand for the browser icon and install theme', async ({ page,
   await expect(page.getByTestId('splitnext-logo')).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath('brand-app.png') });
   const mark = page.getByTestId('splitnext-logo');
-  const background = await mark.locator(':scope > rect').getAttribute('fill');
-  const foreground = await mark.locator('path').first().getAttribute('fill');
+  // The app paints the mark from theme variables; compare what they resolve to in light.
+  const hex = (locator: Locator) => locator.evaluate((element) => '#' + getComputedStyle(element).fill.match(/\d+/g)!.slice(0, 3).map((part) => Number(part).toString(16).padStart(2, '0')).join(''));
+  const background = await hex(mark.locator(':scope > rect'));
+  const foreground = await hex(mark.locator('path').first());
 
   expect(icon).toContain(`fill="${background}"`);
   expect(icon).toContain(`fill="${foreground}"`);
@@ -1056,7 +1058,8 @@ test('uses the app brand for the browser icon and install theme', async ({ page,
   for (const route of ['/', '/privacy', '/terms', '/j']) {
     await page.goto(route);
     await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/icon.svg');
-    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', manifest.theme_color);
+    await expect(page.locator('meta[name="theme-color"][media="(prefers-color-scheme: light)"]')).toHaveAttribute('content', manifest.theme_color);
+    await expect(page.locator('meta[name="theme-color"][media="(prefers-color-scheme: dark)"]')).toHaveAttribute('content', '#151513');
   }
 });
 
@@ -1091,12 +1094,16 @@ test('uses shared vector checks and toast controls in the design catalog', async
   await expect(page.getByTestId('toast')).toHaveCount(0);
 });
 
-test('keeps the fixed theme and group-list branding when offline', async ({ page, context }) => {
+test('follows the system appearance and keeps group-list branding when offline', async ({ page, context }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
   await page.goto('/app');
   await expect(page.locator('#splitnext-page')).toHaveCSS('background-color', 'rgb(246, 245, 241)');
   await expect(button(page, 'New group')).toHaveCSS('background-color', 'rgb(20, 20, 19)');
+  // Dark turns the page over without a reload: paper-white ink on a near-black page.
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(page.locator('#splitnext-page')).toHaveCSS('background-color', 'rgb(21, 21, 19)');
+  await expect(button(page, 'New group')).toHaveCSS('background-color', 'rgb(241, 239, 232)');
 
   await button(page, /^(New group|Create a group)$/).click();
   await field(page, 'Group name').fill('Paper trip');

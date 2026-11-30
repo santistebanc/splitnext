@@ -61,7 +61,14 @@ at `/app`.
 `apps/client/src/design/` is the design system, imported from `../design`. It
 knows nothing about groups or money; `ui/` composes it into screens.
 
-- **Tokens** (`design/tokens.ts`): one fixed light palette named by role —
+- **Tokens** (`design/tokens.ts`): a light and a dark palette named by role
+  (raw values in `design/palette.ts`, which imports nothing so the Expo config
+  and asset scripts can read it). `colors` follows the device's appearance with
+  no re-render: CSS variables on the web (`colors.ts`, defined in the document
+  head by `colorStyleSheet()`), `DynamicColorIOS` on iOS and `sn_*` resources
+  in `values`/`values-night` on Android (`colors.native.ts`, written by
+  `app.config.js`). Code never parses a color; `mixColors` and `fadeColor`
+  compute in-between ones. The palettes are
   near-black ink on warm paper, hairline rules instead of cards, barely rounded
   black main actions, green for money someone gets back and orange for money someone
   owes (each as an ink figure, and a lighter fill), and a brighter orange for
