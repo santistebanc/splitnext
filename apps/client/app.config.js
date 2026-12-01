@@ -1,4 +1,5 @@
 const { withAndroidColors, withAndroidColorsNight, AndroidConfig } = require('expo/config-plugins');
+
 const { expo } = require('./app.json');
 
 const { avatarTintPalettes, palettes } = require('./src/design/palette.ts');

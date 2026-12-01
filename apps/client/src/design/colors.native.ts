@@ -1,4 +1,4 @@
-import { Appearance, DynamicColorIOS, Platform, PlatformColor } from 'react-native';
+import { Appearance, DynamicColorIOS, Platform, PlatformColor, type ColorValue } from 'react-native';
 import { avatarTintPalettes, palettes, type ColorName } from './palette';
 
 /**
@@ -15,14 +15,20 @@ import { avatarTintPalettes, palettes, type ColorName } from './palette';
 
 const resource = (name: string) => `sn_${name.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`)}`;
 
-function adaptive(name: string, light: string, dark: string): string {
-  const color = Platform.OS === 'ios' ? DynamicColorIOS({ light, dark }) : PlatformColor(`@color/${resource(name)}`);
-
-  return color as unknown as string;
+function asStyleColor(color: ColorValue): string {
+  // SAFETY: an opaque platform color goes only into style color props, which
+  // take it as React Native does; nothing parses or concatenates these values.
+  return color as string;
 }
 
+function adaptive(name: string, light: string, dark: string): string {
+  return asStyleColor(Platform.OS === 'ios' ? DynamicColorIOS({ light, dark }) : PlatformColor(`@color/${resource(name)}`));
+}
+
+// SAFETY: `palettes.light` is a literal table whose keys are exactly `ColorName`.
 const names = Object.keys(palettes.light) as ColorName[];
 
+// SAFETY: the entries map every `ColorName`, and only those, to a color.
 export const colors = Object.fromEntries(names.map((name) => [name, adaptive(name, palettes.light[name], palettes.dark[name])])) as { readonly [Name in ColorName]: string };
 
 export const avatarTints = avatarTintPalettes.light.map((light, index) => adaptive(`avatar${index}`, light, avatarTintPalettes.dark[index]!));

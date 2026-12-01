@@ -11,8 +11,10 @@ import { avatarTintPalettes, palettes, type ColorName } from './palette';
 
 const variable = (name: string) => `--sn-${name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`;
 
+// SAFETY: `palettes.light` is a literal table whose keys are exactly `ColorName`.
 const names = Object.keys(palettes.light) as ColorName[];
 
+// SAFETY: the entries map every `ColorName`, and only those, to a string.
 export const colors = Object.fromEntries(names.map((name) => [name, `var(${variable(name)})`])) as { readonly [Name in ColorName]: string };
 
 /** Avatar fills, one per member in order; see `avatarTintPalettes`. */

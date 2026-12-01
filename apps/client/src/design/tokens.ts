@@ -12,6 +12,7 @@ import { colors, fadeColor } from './colors';
  */
 
 export { avatarTintPalettes, palettes, splitHues, type Appearance, type ColorName } from './palette';
+
 export { avatarTints, colorStyleSheet, colors, fadeColor, mixColors } from './colors';
 
 /** Ink at a given opacity, in the current appearance: a floating fill and its shadow. */
