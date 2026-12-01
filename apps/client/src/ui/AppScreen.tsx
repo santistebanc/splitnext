@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { clientErrorKind, parseInviteLink } from '@splitnext/client';
 import { AppController } from '../model/controller';
@@ -8,6 +8,7 @@ import { ViewTransition } from './ViewTransition';
 import { SyncStatus } from './ConnectionStatus';
 import { Frame } from './Frame';
 import { ScreenMorph } from './ScreenMorph';
+import { NativeSheet, nativeSheets } from './NativeSheet';
 import { ExpenseControls, ExpenseEditor, ExpenseEditorFooter, ExpenseEditorHeader } from './ExpenseEditor';
 import { AddExpenseButton } from './ExpenseList';
 import { ActivityHeader, ActivityPanel } from './ActivityPanel';
@@ -40,6 +41,15 @@ type AppProps = { controller: AppController; invite?: boolean; substrate: AppSub
 
 /** What a screen shows: a fixed header, its content, and at most one main action. */
 type Screen = { header?: ReactNode; body: ReactNode; footer?: ReactNode };
+
+type ViewName = UiState['view'];
+
+/** The screens iOS and Android present in a sheet over the one they opened from. */
+const sheetViews: readonly ViewName[] = ['expense', 'settlements', 'settle'];
+
+function isSheetView(view: ViewName): boolean {
+  return sheetViews.includes(view);
+}
 
 export function AppScreen(props: ScreenProps) {
   const substrate = props.substrate ?? defaultSubstrate;
@@ -215,8 +225,6 @@ function ReadyApp(props: AppProps) {
 
   useEffect(() => substrate.observe?.(app, actions), [app, actions, substrate]);
   useActivityFeed(app, state);
-  // Settle up is one page, opened from where you stand on the group screen.
-  const view = ui.view;
   const initialLink = ui.join.link;
 
   const action = useAction();
@@ -275,6 +283,23 @@ function ReadyApp(props: AppProps) {
 
   const group = state.group;
   const open = Boolean(group?.projected_snapshot);
+  // iOS and Android present editors and Settle up in a sheet; the screen below
+  // stays the one they opened from, the nearest view under them.
+  const sheetView = nativeSheets && open && group && isSheetView(ui.view) ? ui.view : null;
+  const view: ViewName = sheetView ? ([...ui.trail].reverse().find((entry) => !isSheetView(entry)) ?? 'home') : ui.view;
+  // The sheet keeps showing what it held, as it was, while it slides away.
+  const sheetHeld = useRef<{ view: ViewName; ui: UiState } | null>(null);
+
+  if (sheetView) sheetHeld.current = { view: sheetView, ui };
+
+  const held = sheetHeld.current;
+
+  const sheetActions = useMemo(
+    () => (held && !sheetView ? { ...actions, ui: { snapshot: () => held.ui, subscribe: () => () => {} } } : actions),
+    [actions, sheetView, held],
+  );
+
+  const sheetCompact = useMemo(createCompactProgress, []);
 
   const pending = state.groups.reduce(
     (count, entry) => count + entry.pending_commands,
@@ -303,7 +328,7 @@ function ReadyApp(props: AppProps) {
   }
 
   // Each screen has a fixed header, its content, and at most one main action.
-  function screenFor(join: JoinCalls): Screen {
+  function screenFor(join: JoinCalls, view: ViewName): Screen {
     if (view === 'create')
       return {
         // New group opens upward from its button over the groups list, without leaving it.
@@ -381,7 +406,8 @@ function ReadyApp(props: AppProps) {
       <InPlaceEditContext.Provider value={inPlaceEdit}>
         <WithJoinCalls>
           {(join) => {
-            const screen = screenFor(join);
+            const screen = screenFor(join, view);
+            const sheetScreen = held ? screenFor(join, held.view) : null;
 
             return (
               <View style={{ flex: 1, backgroundColor: colors.background }}>
@@ -401,6 +427,31 @@ function ReadyApp(props: AppProps) {
                   </ViewTransition>
                 </Frame>
                 </ScreenMorph>
+                {nativeSheets ? (
+                  <NativeSheet
+                    open={Boolean(sheetView)}
+                    size={held?.view === 'settle' ? 'half' : 'full'}
+                    busy={!actions.availability('closePanel', {}).available}
+                    onDismiss={() => dispatch('closePanel')}
+                  >
+                    {sheetScreen ? (
+                      <ActionsProvider value={sheetActions}>
+                        <CompactProgressContext.Provider value={sheetCompact}>
+                          <Frame
+                            header={sheetScreen.header}
+                            footer={editingInPlace ? undefined : sheetScreen.footer}
+                            scrollKey={held?.view ?? 'sheet'}
+                            onCompactChange={(next, instant) => sheetCompact.set(next ? 1 : 0, instant)}
+                          >
+                            <ViewTransition mobile={mobile}>
+                              {sheetScreen.body}
+                            </ViewTransition>
+                          </Frame>
+                        </CompactProgressContext.Provider>
+                      </ActionsProvider>
+                    ) : null}
+                  </NativeSheet>
+                ) : null}
                 <RemovalToast />
                 <Devtools />
               </View>

@@ -3,6 +3,7 @@ import { Pressable, View, type ViewStyle } from 'react-native';
 import { Row, Text, TextButton, colors, durations, layout, scrim, withTransition } from '../design';
 import { Reveal } from './Reveal';
 import { useScreenSize } from './screenHost';
+import { NativeSheet, nativeSheets } from './NativeSheet';
 import { ScreenModal } from './ScreenModal';
 import { useCompactLayout, useVisibleViewportHeight } from './useVisibleViewport';
 
@@ -27,6 +28,9 @@ export const sheet = {
   paddingBottom: 32,
   gap: 12,
 } as const;
+
+/** What a native sheet holds, under the system's grabber. */
+export const nativeBody = { paddingTop: 24, paddingHorizontal: layout.gutter, paddingBottom: 32, gap: 12 } as const;
 
 /** How much of the screen a drawer may take. */
 const drawerShare = 0.88;
@@ -111,6 +115,23 @@ export function Drawer(props: { open?: boolean | undefined; title: string; onClo
       {props.children}
     </View>
   );
+
+  if (nativeSheets) {
+    if (open)
+      held.current = (
+        <View role="dialog" aria-label={props.title} style={[nativeBody, props.full && { flex: 1 }]}>
+          <SheetTitle title={props.title} closeText={props.closeText} disabled={props.busy} onClose={close} />
+          {props.children}
+        </View>
+      );
+
+    // iOS and Android present it in their own sheet, which also keeps it above the keyboard.
+    return (
+      <NativeSheet open={open} size={props.full ? 'full' : 'fit'} busy={props.busy} onDismiss={close}>
+        {held.current}
+      </NativeSheet>
+    );
+  }
 
   if (open) held.current = panel;
 

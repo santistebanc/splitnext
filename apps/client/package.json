@@ -20,6 +20,7 @@
     "native:bundle": "expo export --platform android --platform ios --output-dir native-dist --source-maps"
   },
   "dependencies": {
+    "@expo/ui": "~57.0.26",
     "@splitnext/client": "*",
     "base64-js": "^1.5.1",
     "expo": "~57.0.28",

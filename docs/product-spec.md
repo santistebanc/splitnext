@@ -355,7 +355,12 @@ the title and Close (Cancel where closing drops a start);
 Every row's rule spans the page's column, the same in every list, and the
 header, the page and the footer share one column, whether or not the browser
 shows a scrollbar.
-a confirmation leaves Close out, since its own Cancel closes it. The invite
+a confirmation leaves Close out, since its own Cancel closes it. On iOS and
+Android every sheet is the system's own, with its grabber and swipe to
+dismiss: drawers, New group and confirmations, including Leave on the groups
+list, fit what they hold; Settle up opens at half the screen over the group;
+and the expense and repayment editors open tall over the screen they came
+from. A sheet that is saving comes back up when swiped away. The invite
 sheet closes with Close, a tap above it, or browser Back. Every
 screen, and the invite sheet, is in browser
 Back/Forward history, and repayment drafts survive screen changes.

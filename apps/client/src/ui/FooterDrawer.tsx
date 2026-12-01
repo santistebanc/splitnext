@@ -1,7 +1,8 @@
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { colors, durations, scrim, sizes, withTransition } from '../design';
-import { SheetTitle } from './Drawer';
+import { SheetTitle, nativeBody } from './Drawer';
+import { NativeSheet, nativeSheets } from './NativeSheet';
 import { Reveal } from './Reveal';
 import { useScreenSize } from './screenHost';
 import { useVisibleViewportHeight } from './useVisibleViewport';
@@ -31,6 +32,26 @@ export function FooterDrawer(props: FooterDrawerProps) {
   const visibleHeight = useVisibleViewportHeight(true);
   // Leave room for the pinned action, footer padding, and space above the sheet.
   const contentHeight = Math.max(sizes.touch, (visibleHeight ?? height) - 120);
+  const held = useRef<ReactNode>(null);
+
+  if (nativeSheets) {
+    // iOS and Android present it in their own sheet, with the footer's button inside it.
+    if (props.open)
+      held.current = (
+        <View role="region" aria-label={props.title} style={nativeBody}>
+          <SheetTitle title={props.title} closeText={props.closeText ?? 'Cancel'} closeLabel={props.closeLabel} disabled={props.busy} onClose={props.onClose} />
+          {props.children}
+          {props.footer}
+        </View>
+      );
+
+    return (
+      <View style={{ gap: 12 }}>
+        <NativeSheet open={props.open} size="fit" busy={props.busy} onDismiss={props.onClose}>{held.current}</NativeSheet>
+        {props.footer}
+      </View>
+    );
+  }
 
   return (
     // The footer's own top padding belongs to the drawer.

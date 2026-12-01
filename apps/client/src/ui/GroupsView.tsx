@@ -2,12 +2,13 @@ import { useRef, useState } from 'react';
 import { View, type TextInput } from 'react-native';
 import { parseInviteLink, type ClientGroupSummary } from '@splitnext/client';
 import { ArrowRightIcon, BrandMark, CheckIcon, Button, Divider, EmptyState, ErrorMessage, Field, IconButton, ListRow, Notice, Row, Stack, Text, TextButton, Touchable, TrashIcon, between, bleedRow, colors, RowRule, rules, sizes, titleStyle } from '../design';
-import { Confirmation } from './ConfirmSheet';
+import { ConfirmSheet, Confirmation } from './ConfirmSheet';
 import type { AppController } from '../model/controller';
 import { balanceColor, signedFigure } from './balance';
 import { CreateGroup, useSubmitCreate } from './CreateGroup';
 import { EditCover } from './EditCover';
 import { FooterDrawer } from './FooterDrawer';
+import { nativeSheets } from './NativeSheet';
 import { useCompactProgress } from './pageScroll';
 import { Reveal } from './Reveal';
 import { ScreenHeader } from './ScreenHeader';
@@ -190,6 +191,7 @@ export function GroupsView(props: GroupsViewProps) {
   const action = useActionCall();
   const active = state.groups.filter((group) => group.status === 'active');
   const left = state.groups.filter((group) => group.status === 'left');
+  const leavingGroup = active.find((group) => group.group_id === leaving);
 
   function open(group: ClientGroupSummary): void {
     setTarget(group.group_id);
@@ -248,7 +250,7 @@ export function GroupsView(props: GroupsViewProps) {
           </Row>
         </Touchable>
         <Reveal toggle={leaveToggle} onOutsidePress={() => setLeaving(null)}>
-          {leaving === group.group_id ? (
+          {leaving === group.group_id && !nativeSheets ? (
             <Stack gap={12} paddingBottom={16}>
               <Confirmation
                 message={`Leave ${group.name} on this device? You can rejoin it later.`}
@@ -297,6 +299,19 @@ export function GroupsView(props: GroupsViewProps) {
       ) : null}
       <Reveal>{showLeft && left.length ? <View>{left.map(leftRow)}</View> : null}</Reveal>
       <Divider />
+      {nativeSheets ? (
+        // iOS and Android ask in a sheet rather than under the row.
+        <ConfirmSheet
+          open={Boolean(leavingGroup)}
+          title="Leave group"
+          message={leavingGroup ? `Leave ${leavingGroup.name} on this device? You can rejoin it later.${state.online ? '' : ' You’re offline. Connect to leave.'}` : ''}
+          confirmLabel="Leave"
+          busy={action.busy}
+          disabled={!state.online}
+          onConfirm={() => { if (leavingGroup) void leave(leavingGroup); }}
+          onCancel={() => setLeaving(null)}
+        />
+      ) : null}
     </View>
   );
 }

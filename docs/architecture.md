@@ -124,6 +124,13 @@ Every sheet's title row is `SheetTitle`, and every modal sheet is a `Drawer`
 the rise from the foot and the fading scrim. Callers keep a `Drawer` rendered
 and set `open`; it rises a frame after opening and holds its last content while
 it falls away, like `FooterDrawer`'s `Reveal`.
+On iOS and Android, `NativeSheet` (the universal `BottomSheet` of `@expo/ui`,
+with the screen inside `RNHostView`) presents `Drawer`, `FooterDrawer` with its
+footer's button, and the groups list's Leave confirmation. `AppScreen` also
+presents the `expense`, `settlements` and `settle` views in one: the screen
+below stays the nearest view on the trail, and while the sheet slides away it
+renders what it held with the UI state frozen as it was. The web keeps its own
+drawers and pages (`nativeSheets` is false there).
 `withTransition` eases a style property on the web, where views are elements,
 with the shared `easeOut` curve. Recorded repayments use the expense list's
 `RepaymentRow` everywhere. Pressing a control fades it, pressing a row tints
