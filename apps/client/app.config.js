@@ -54,15 +54,16 @@ module.exports = {
     ...expo,
     backgroundColor: palettes.light.background,
     primaryColor: palettes.light.ink,
-    splash: {
-      backgroundColor: palettes.light.background,
-      dark: { backgroundColor: palettes.dark.background },
-    },
     plugins: [
       ...expo.plugins.map((plugin) => Array.isArray(plugin) && plugin[0] === 'expo-build-properties'
         ? [plugin[0], { ...plugin[1], android: { ...plugin[1].android, usesCleartextTraffic: localHttpApi } }]
         : plugin),
       withThemeColors,
+      // The launch screen uses the app's paper colour in each appearance, not the default white.
+      ['expo-splash-screen', {
+        backgroundColor: palettes.light.background,
+        dark: { backgroundColor: palettes.dark.background },
+      }],
     ],
     ios,
   },
