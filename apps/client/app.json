@@ -9,12 +9,7 @@
       "output": "server"
     },
     "plugins": [
-      [
-        "expo-router",
-        {
-          "unstable_useServerRendering": true
-        }
-      ],
+      "expo-router",
       "expo-sqlite",
       "expo-secure-store",
       [
