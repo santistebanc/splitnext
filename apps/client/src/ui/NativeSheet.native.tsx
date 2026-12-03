@@ -1,6 +1,6 @@
 import { BottomSheet, RNHostView, type SnapPoint } from '@expo/ui';
 import { useEffect, useRef, useState } from 'react';
-import { View, useColorScheme } from 'react-native';
+import { Keyboard, Platform, View, useColorScheme } from 'react-native';
 import { palettes } from '../design';
 import type { NativeSheetProps, SheetSize } from './NativeSheet';
 
@@ -30,6 +30,8 @@ export function NativeSheet(props: NativeSheetProps) {
 
   useEffect(() => { open.current = props.open; }, [props.open]);
 
+  const keyboard = useAndroidKeyboardHeight(props.open && props.size !== 'fit');
+
   const dismiss = () => {
     // Closing from inside, as Cancel or Save does, also reports a dismissal.
     if (!open.current) return;
@@ -58,8 +60,35 @@ export function NativeSheet(props: NativeSheetProps) {
       shouldDismissOnClickOutside={!props.busy}
     >
       <RNHostView matchContents={props.size === 'fit' ? { vertical: true } : false}>
-        <View style={[{ backgroundColor: background }, props.size === 'fit' ? null : { flex: 1 }]}>{props.children}</View>
+        <View style={[{ backgroundColor: background }, props.size === 'fit' ? null : { flex: 1, paddingBottom: keyboard }]}>{props.children}</View>
       </RNHostView>
     </BottomSheet>
   );
+}
+
+/**
+ * Android's keyboard doesn't resize a tall Material sheet's window, so the
+ * sheet's own bottom bar (Save) would sit behind it. Returns the height to
+ * keep clear while the keyboard is up; fit sheets already rise above it.
+ */
+function useAndroidKeyboardHeight(active: boolean): number {
+  const [height, setHeight] = useState(0);
+
+  useEffect(() => {
+    if (Platform.OS !== 'android' || !active) {
+      setHeight(0);
+
+      return;
+    }
+
+    const show = Keyboard.addListener('keyboardDidShow', (event) => { setHeight(event.endCoordinates.height); });
+    const hide = Keyboard.addListener('keyboardDidHide', () => { setHeight(0); });
+
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, [active]);
+
+  return height;
 }
